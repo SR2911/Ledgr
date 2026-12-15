@@ -11,6 +11,8 @@ struct AddExpenseView: View {
     @State private var expenseName = ""
     @State private var selectedCategory = "Food & Drink"
     @State private var expenseAmount = ""
+    @Binding var expenses: [Expense]
+    @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             Text("ADD EXPENSE")
@@ -60,6 +62,21 @@ struct AddExpenseView: View {
             .background(.gray.opacity(0.12))
             .clipShape(RoundedRectangle(cornerRadius: 16))
             
+            Button {
+                if let amount = Double(expenseAmount){
+                    let newExpense = Expense(name: expenseName,
+                                             category: selectedCategory,
+                                             amount: amount,
+                                             date: Date()
+                    )
+                    expenses.append(newExpense)
+                    dismiss()
+                }
+            } label: {
+                Label("Add expense",systemImage: "plus")
+            }
+            
+            
         }
         .padding()
         
@@ -67,5 +84,5 @@ struct AddExpenseView: View {
 }
 
 #Preview {
-    AddExpenseView()
+    AddExpenseView(expenses: .constant([]))
 }

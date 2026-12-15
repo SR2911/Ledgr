@@ -88,7 +88,8 @@ struct DashboardView: View {
             .padding()
         }
         .sheet(isPresented: $showingAddExpense) {
-            AddExpenseView()
+            AddExpenseView(expenses: $expenses)
+            
             
         }
     }
