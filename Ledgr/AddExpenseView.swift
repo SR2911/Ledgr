@@ -11,6 +11,8 @@ struct AddExpenseView: View {
     @State private var expenseName = ""
     @State private var selectedCategory = "Food & Drink"
     @State private var expenseAmount = ""
+    @State private var errorMessage = ""
+    @State private var showingError = false
     @Binding var expenses: [Expense]
     @Environment(\.dismiss) private var dismiss
     var body: some View {
@@ -63,15 +65,30 @@ struct AddExpenseView: View {
             .clipShape(RoundedRectangle(cornerRadius: 16))
             
             Button {
-                if let amount = Double(expenseAmount){
-                    let newExpense = Expense(name: expenseName,
-                                             category: selectedCategory,
-                                             amount: amount,
-                                             date: Date()
-                    )
+                let cleanedName = expenseName.trimmingCharacters(in: .whitespacesAndNewlines)
+                
+                guard !cleanedName.isEmpty else {
+                    errorMessage = "Enter an expense name."
+                    showingError = true
+                    return
+                }
+                
+                guard let amount = Double(expenseAmount), amount > 0 else {
+                    errorMessage = "Enter an amount greater than £0."
+                    showingError = true
+                    return
+                    
+                }
+                
+                let newExpense = Expense(
+                    name: cleanedName,
+                    category: selectedCategory,
+                    amount: amount,
+                    date: Date()
+                )
+                
                     expenses.append(newExpense)
                     dismiss()
-                }
             } label: {
                 Label("Add expense",systemImage: "plus")
             }
@@ -79,6 +96,11 @@ struct AddExpenseView: View {
             
         }
         .padding()
+        .alert("Cannot add expense", isPresented: $showingError){
+            Button("OK",role: .cancel){ }
+        } message: {
+            Text(errorMessage)
+        }
         
     }
 }
