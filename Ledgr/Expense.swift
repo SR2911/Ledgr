@@ -6,12 +6,30 @@
 //
 
 import Foundation
+import SwiftData
 
 
-struct Expense: Identifiable {
-    let id = UUID()
-    let name: String
-    let category: String
-    let amount: Double
-    let date: Date
+@Model
+final class Expense {
+    var id: UUID
+    var name: String
+    var category: String
+    var amount: Double
+    var date: Date
+    
+    init(
+        id: UUID = UUID(),
+        name: String,
+        category: String,
+        amount: Double,
+        date: Date = .now
+    ) {
+        self.id = id
+        self.name = name
+        self.category = category
+        self.amount = amount
+        self.date = date
+    }
+    
+   
 }

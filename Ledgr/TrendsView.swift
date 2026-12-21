@@ -6,10 +6,16 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct TrendsView: View {
+    @Query(sort: \Expense.date, order: .reverse)
+    private var expenses: [Expense]
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Text("TRENDS")
+            .font(.largeTitle)
+            .bold()
+            .padding()
     }
 }
 

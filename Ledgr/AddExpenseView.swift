@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct AddExpenseView: View {
     @State private var expenseName = ""
@@ -13,7 +14,7 @@ struct AddExpenseView: View {
     @State private var expenseAmount = ""
     @State private var errorMessage = ""
     @State private var showingError = false
-    @Binding var expenses: [Expense]
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -87,7 +88,7 @@ struct AddExpenseView: View {
                     date: Date()
                 )
                 
-                    expenses.append(newExpense)
+                modelContext.insert(newExpense)
                     dismiss()
             } label: {
                 Label("Add expense",systemImage: "plus")
@@ -106,5 +107,5 @@ struct AddExpenseView: View {
 }
 
 #Preview {
-    AddExpenseView(expenses: .constant([]))
+    AddExpenseView()
 }

@@ -5,13 +5,21 @@
 //  Created by Saahil Rahman on 19/08/2026 - 21/05/2027
 //
 import SwiftUI
+import SwiftData
 
 struct DashboardView: View {
-    @AppStorage("monthlyAmount") private var monthlyAmount = ""
+    @Query private var budgets: [MonthlyBudget]
     @State private var showingAddExpense = false
-    @Binding var expenses: [Expense]
+    @Query(sort: \Expense.date, order: .reverse)
+    private var expenses: [Expense]
     private var budgetAmount: Double {
-        Double(monthlyAmount) ?? 0
+        budgets.first(where: {
+            Calendar.current.isDate(
+                $0.month,
+                equalTo: Date(),
+                toGranularity: .month
+            )
+        })?.amount ?? 0
     }
     private var currentMonthExpenses: [Expense] {
         expenses.filter {
@@ -80,6 +88,8 @@ struct DashboardView: View {
                 } else {
                     ForEach(currentMonthExpenses.sorted { $0.date > $1.date}) { expense in
                         HStack {
+                            CategoryIcon(category: expense.category) // the icon for the category
+                            
                             VStack(alignment: .leading) {
                                 Text(expense.name)
                                 
@@ -102,7 +112,7 @@ struct DashboardView: View {
             .padding()
         }
         .sheet(isPresented: $showingAddExpense) {
-            AddExpenseView(expenses: $expenses)
+            AddExpenseView()
             
             
         }
@@ -111,5 +121,5 @@ struct DashboardView: View {
 
 
 #Preview{
-    DashboardView(expenses: .constant([]))
+    DashboardView()
 }

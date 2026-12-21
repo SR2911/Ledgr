@@ -6,9 +6,12 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct BudgetView: View {
-    @AppStorage("monthlyAmount") private var monthlyAmount = ""
+    @Query private var budgets: [MonthlyBudget]
+    @State private var monthlyAmount = ""
+    @Environment(\.modelContext) private var modelContext
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             VStack(alignment: .leading, spacing: 5){
@@ -33,8 +36,39 @@ struct BudgetView: View {
             .padding()
             .background(.gray.opacity(0.12))
             .clipShape(RoundedRectangle(cornerRadius: 16))
+            
+            Button("Save budget") {
+                guard let amount = Double(monthlyAmount), amount > 0 else {
+                    return
+                }
+                
+                if let currentBudget = budgets.first(where: {
+                    Calendar.current.isDate(
+                        $0.month,
+                        equalTo: Date(),
+                        toGranularity: .month
+                    )
+                }) {
+                    currentBudget.amount = amount
+                } else {
+                    modelContext.insert(MonthlyBudget(amount: amount))
+                }
+            }
         }
         .padding()
+        
+        .onAppear {
+            if let currentBudget = budgets.first(where: {
+                Calendar.current.isDate(
+                    $0.month,
+                    equalTo: Date(),
+                    toGranularity: .month
+                    
+                )
+            }) {
+                monthlyAmount = String(currentBudget.amount)
+            }
+        }
     }
 }
 #Preview {

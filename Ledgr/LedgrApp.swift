@@ -6,19 +6,18 @@
 //
 
 import SwiftUI
-
+import SwiftData
 
 @main
 struct LedgrApp: App {
-    @State private var expenses: [Expense] = []
     var body: some Scene {
         WindowGroup {
             TabView{
-                DashboardView(expenses: $expenses)
+                DashboardView()
                     .tabItem{
                         Label("Home" , systemImage: "house")
                     }
-                Text("Trends")
+                TrendsView()
                     .tabItem{
                         Label("Trends", systemImage: "chart.line.uptrend.xyaxis")
                     }
@@ -36,5 +35,6 @@ struct LedgrApp: App {
                     }
             }
         }
+        .modelContainer(for: [Expense.self, MonthlyBudget.self])
     }
 }
