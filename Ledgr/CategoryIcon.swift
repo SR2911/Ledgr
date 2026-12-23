@@ -47,19 +47,17 @@ struct CategoryIcon: View {
         case "Transport":
             Color(red: 0.333, green: 0.796, blue: 0.949)
         case "Shopping":
-                .purple.opacity(0.18)
+            .purple
         case "Health":
-                .red.opacity(0.16)
+            .red
         case "Entertainment":
-                .orange.opacity(0.18)
+            .orange
         case "Family":
-                .pink.opacity(0.18)
+            .pink
         case "Education":
-                .yellow.opacity(0.20)
-        case "Other":
-                .gray.opacity(0.15)
+            .yellow
         default:
-                .gray.opacity(0.15)
+            .gray.opacity(0.15)
         }
     }
     

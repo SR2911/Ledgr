@@ -12,6 +12,22 @@ struct BudgetView: View {
     @Query private var budgets: [MonthlyBudget]
     @State private var monthlyAmount = ""
     @Environment(\.modelContext) private var modelContext
+    private var numericMonthlyAmout: Double {
+        Double(monthlyAmount) ?? 0
+    }
+    
+    private var daysInCurrentMonth: Int {
+        Calendar.current.range(of: .day, in: .month, for: Date()
+        )?.count ?? 30
+    }
+    
+    private var dailyBudget: Double {
+        numericMonthlyAmout / Double(daysInCurrentMonth)
+    }
+    
+    private var weeklyBudget: Double {
+        dailyBudget * 7
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             VStack(alignment: .leading, spacing: 5){
@@ -54,6 +70,33 @@ struct BudgetView: View {
                     modelContext.insert(MonthlyBudget(amount: amount))
                 }
             }
+            
+            VStack(alignment: .leading, spacing: 12) {
+                Text("DAILY BUDGET")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .bold()
+                
+                
+                
+                Text(dailyBudget, format: .currency(code: "GBP"))
+                    .font(.title2)
+                    .bold()
+                
+                Text("WEEKLY BUDGET")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .bold()
+                
+                Text(weeklyBudget, format: .currency(code: "GBP"))
+                    .font(.title2)
+                    .bold()
+                
+            }
+            
+            
+            
+            
         }
         .padding()
         

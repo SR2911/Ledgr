@@ -1,5 +1,5 @@
 //
-//  ContentView.swift
+//  DashboardView.swift
 //  Ledgr
 //
 //  Created by Saahil Rahman on 19/08/2026 - 21/05/2027
@@ -12,6 +12,7 @@ struct DashboardView: View {
     @State private var showingAddExpense = false
     @Query(sort: \Expense.date, order: .reverse)
     private var expenses: [Expense]
+    @State private var selectedBudgetPeriod = "Monthly"
     private var budgetAmount: Double {
         budgets.first(where: {
             Calendar.current.isDate(
@@ -30,6 +31,55 @@ struct DashboardView: View {
             )
         }
     }
+    private var todayExpenses: [Expense] {
+        expenses.filter { expense in Calendar.current.isDateInToday(expense.date)
+        }
+    }
+    
+    private var currentWeekExpenses: [Expense] {
+        guard let week = Calendar.current.dateInterval(
+            of: .weekOfYear,
+            for: Date()
+        ) else {
+            return []
+        }
+        
+        return expenses.filter {expense in
+            week.contains(expense.date)
+        }
+    }
+    
+    private var selectedPeriodSpent: Double {
+        let periodExpenses: [Expense]
+        
+        switch selectedBudgetPeriod {
+        case "Daily":
+            periodExpenses = todayExpenses
+        case "Weekly":
+            periodExpenses = currentWeekExpenses
+        default:
+            periodExpenses = currentMonthExpenses
+        }
+        
+        return periodExpenses.reduce(0) { total, expense in total + expense.amount}
+    }
+    
+    private var selectedRemainingAmount: Double {
+        selectedBudgetAmount - selectedPeriodSpent
+    }
+    
+    private var remainingLabel: String {
+        switch selectedBudgetPeriod {
+        case "Daily":
+            "Remaining today"
+        case "Weekly":
+            "Remaining this week"
+        default:
+            "Remaining this month"
+        }
+    }
+
+    
     
     private var totalSpent: Double {
         currentMonthExpenses.reduce(0) { total, expense in total + expense.amount
@@ -40,6 +90,32 @@ struct DashboardView: View {
         budgetAmount - totalSpent
     }
     
+    private var daysInCurrentMonth: Int {
+        Calendar.current.range(
+            of: .day,
+            in: .month,
+            for: Date()
+        )?.count ?? 30
+    }
+    
+    private var dailyBudget: Double {
+        budgetAmount / Double(daysInCurrentMonth)
+    }
+    
+    private var weeklyBudget: Double {
+        dailyBudget * 7
+    }
+    
+    private var selectedBudgetAmount: Double {
+        switch selectedBudgetPeriod {
+        case "Daily":
+            dailyBudget
+        case "Weekly":
+            weeklyBudget
+        default:
+            budgetAmount
+        }
+    }
     var body: some View {
         ScrollView{
             VStack(alignment: .leading, spacing: 10){
@@ -53,18 +129,19 @@ struct DashboardView: View {
                     
                 }
                 VStack(alignment: .leading){ // Budget Overview Vertical Stack
-                    Text("THIS MONTH")
-                        .font(.footnote)// style of text
-                        .foregroundStyle(.secondary) // lighter
-                        .bold() //bold text
+                    Picker("Budget period", selection: $selectedBudgetPeriod) {
+                        Text("Daily").tag("Daily")
+                        Text("Weekly").tag("Weekly")
+                        Text("Monthly").tag("Monthly")
+                    }
+                    .pickerStyle(.segmented)
+                   
+                    Text(selectedRemainingAmount, format: .currency(code: "GBP"))
+                        .font(.system(size: 60))
                     
-                    Text(remainingAmount, format: .currency(code: "GBP"))
-                        .font(.system(size: 60)) // size of text
-                    
-                    Text("Remaining for this month")
-                        .font(.footnote) // style of text
-                        .foregroundStyle(.secondary) //style of text
-                    
+                    Text(remainingLabel)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
                 .padding()
                 .frame(maxWidth: .infinity, alignment: .leading)
