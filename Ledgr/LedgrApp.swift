@@ -21,7 +21,7 @@ struct LedgrApp: App {
                     .tabItem{
                         Label("Trends", systemImage: "chart.line.uptrend.xyaxis")
                     }
-                Text("Split")
+                SplitView()
                     .tabItem{
                         Label("Split", systemImage: "percent")
                     }
