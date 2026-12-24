@@ -12,29 +12,46 @@ import SwiftData
 struct LedgrApp: App {
     var body: some Scene {
         WindowGroup {
-            TabView{
-                DashboardView()
-                    .tabItem{
-                        Label("Home" , systemImage: "house")
-                    }
-                TrendsView()
-                    .tabItem{
-                        Label("Trends", systemImage: "chart.line.uptrend.xyaxis")
-                    }
-                SplitView()
-                    .tabItem{
-                        Label("Split", systemImage: "percent")
-                    }
-                BudgetView()
-                    .tabItem{
-                        Label("Budget", systemImage: "wallet.bifold")
-                    }
-                Text("Settings")
-                    .tabItem {
-                        Label("Settings",systemImage: "gearshape")
-                    }
-            }
+            MainView()
         }
         .modelContainer(for: [Expense.self, MonthlyBudget.self])
     }
 }
+
+struct MainView: View{
+    @AppStorage("appearance") private var appearance = "System"
+    
+    private var preferredScheme: ColorScheme? {
+        switch appearance {
+        case "Light": .light
+        case "Dark": .dark
+        default: nil
+        }
+    }
+    
+    var body: some View {
+        TabView {
+            Tab("Home", systemImage: "house") {
+                DashboardView()
+            }
+
+            Tab("Trends", systemImage: "chart.line.uptrend.xyaxis") {
+                TrendsView()
+            }
+
+            Tab("Split", systemImage: "percent") {
+                SplitView()
+            }
+
+            Tab("Budget", systemImage: "wallet.bifold") {
+                BudgetView()
+            }
+
+            Tab("Settings", systemImage: "gearshape") {
+                SettingsView()
+            }
+        }
+        .preferredColorScheme(preferredScheme)
+    }
+}
+
